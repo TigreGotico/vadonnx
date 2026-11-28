@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2a7](https://github.com/TigreGotico/vadonnx/tree/0.2.2a7) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.2a6...0.2.2a7)
+
+**Merged pull requests:**
+
+- ci: add the informational docs standard check [\#24](https://github.com/TigreGotico/vadonnx/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.2a6](https://github.com/TigreGotico/vadonnx/tree/0.2.2a6) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.2a5...0.2.2a6)
