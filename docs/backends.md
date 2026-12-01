@@ -1,22 +1,25 @@
 # Backends
+<!-- agent-hint
+covers: the frontend, frame size, licence and default threshold of each built-in model
+source: vadonnx/registry.py, vadonnx/backends/
+generated: no
+verify: python3 -c "from vadonnx import load_vad;assert [load_vad(n).frame_size for n in ('silero','silero-8k')]==[512,256]"
+see: licensing.md, ../benchmark/results/REPORT.md
+-->
 
 Every model is exposed through the same `VADModel` API. `silero` is bundled in the
-wheel. The others download from the [`TigreGotico`](https://huggingface.co/TigreGotico)
-HuggingFace org on first use and cache under `$XDG_DATA_HOME/vadonnx`. Each download is
-pinned to a specific revision.
+wheel. The PulseVAD models download from a pinned upstream GitHub commit. The others download from the [`TigreGotico`](https://huggingface.co/TigreGotico)
+Hugging Face org at a pinned revision. Each file is cached under `$XDG_DATA_HOME/vadonnx` on first use.
 
-The "parity" column reports the mean absolute error of per-frame speech probability
-between `vadonnx` and the upstream reference implementation on the same audio. These values come from runs that have no committed result file, so no test checks them.
-
-| model | rate | frame | parity vs upstream | license |
-|-------|------|-------|--------------------|---------|
-| `silero` / `silero-8k` / `silero-op15` | 16k / 8k / 16k | 32 ms | MAE 0 | MIT |
-| `marblenet` / `marblenet-int8` | 16k | 20 ms | MAE 4e-4 | NVIDIA Open Model License |
-| `pyannote` / `pyannote-int8` | 16k | 17 ms | MAE 0 | MIT |
-| `fsmn` / `fsmn-quant` | 16k | 10 ms | tracks upstream | FunASR Model License v1.1 |
-| `speechbrain` | 16k | 10 ms | MAE 0 | Apache-2.0 |
-| `ten` | 16k | 16 ms | mel exact, pitch approximated | Apache-2.0 + TEN conditions |
-| `pulsevad` / `pulsevad-fp32` / `pulsevad-81k` | 16k | 200 ms | MAE 2e-4 / 1.5e-7 / 2.4e-7 | MIT |
+| model | rate | frame | license |
+|-------|------|-------|---------|
+| `silero` / `silero-8k` / `silero-op15` | 16k / 8k / 16k | 32 ms | MIT |
+| `marblenet` / `marblenet-int8` | 16k | 20 ms | NVIDIA Open Model License |
+| `pyannote` / `pyannote-int8` | 16k | 17 ms | MIT |
+| `fsmn` / `fsmn-quant` | 16k | 10 ms | FunASR Model License v1.1 |
+| `speechbrain` | 16k | 10 ms | Apache-2.0 |
+| `ten` | 16k | 16 ms | Apache-2.0 + TEN conditions |
+| `pulsevad` / `pulsevad-fp32` / `pulsevad-81k` | 16k | 200 ms | MIT |
 
 ## `silero` / `silero-8k` / `silero-op15`
 
@@ -96,11 +99,6 @@ downloaded.
 The files are not on HuggingFace. `vadonnx` downloads them from the upstream commit
 `af25e79` (tag `v0.1.3`) and checks each sha256 digest before it caches the file.
 
-Parity is measured against upstream `predict_window` on `test/resources/speech.wav`
-(55 windows). The int8 gap comes from a float32 rounding difference in the computed
-filterbank, which the quantized graph amplifies. It is 60 times smaller than the gap
-between the upstream int8 and float32 models on the same audio (MAE 1.2e-2).
-
 The 2.1k models have a calibrated negative bias: on clean speech their probability stays
 near 0.7. Keep the threshold at 0.5.
 
@@ -117,4 +115,4 @@ near 0.7. Keep the threshold at 0.5.
 Measured comparisons across datasets are in [the benchmark report](../benchmark/results/REPORT.md).
 
 ---
-[← Custom models](custom_models.md) · [Home](README.md) · [Plugins →](plugins.md)
+[← Custom models](custom_models.md) · [Home](index.md) · [Plugins →](plugins.md)
