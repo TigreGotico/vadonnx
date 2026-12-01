@@ -1,4 +1,11 @@
 # Licensing
+<!-- agent-hint
+covers: the licence and redistribution terms of each model
+source: vadonnx/registry.py (ModelSpec.license)
+generated: no
+verify: vadonnx list | grep -q 'ten \[Apache-2.0 with TEN additional conditions\]'
+see: backends.md
+-->
 
 The `vadonnx` library code is **Apache-2.0**. Model weights downloaded or bundled keep
 their upstream licenses. Your obligations depend on which model you load.
@@ -98,4 +105,4 @@ No model weights other than Silero ship in the wheel. Everything else is fetched
 on demand from HuggingFace.
 
 ---
-[← Conversion](conversion.md) · [Home](README.md) · [API reference →](api.md)
+[← Conversion](conversion.md) · [Home](index.md) · [API reference →](api.md)

@@ -1,4 +1,11 @@
 # Model conversion
+<!-- agent-hint
+covers: how the maintainer exports, verifies and publishes each model
+source: scripts/convert_all.py, scripts/publish.py, vadonnx/convert/
+generated: no
+verify: test -f scripts/convert_all.py && test -f scripts/publish.py && python3 -c "import vadonnx.convert.common as c;c.verify_onnx"
+see: backends.md
+-->
 
 Conversion is a maintainer task: fetch or export each upstream VAD, verify it, and
 publish the ONNX to the [`TigreGotico`](https://huggingface.co/TigreGotico) HF org.
@@ -48,7 +55,7 @@ The script prints the resulting commit SHAs. Pin them into the matching
 **Why MarbleNet ships a features input and a numpy frontend:** NeMo's preprocessor uses
 `torch.stft`, which neither ONNX exporter (dynamo or TorchScript) can emit. So the
 features-to-logits graph is exported, and the mel frontend is reproduced in numpy using
-NeMo's exact filterbank and window (bundled), giving end-to-end MAE of about 4e-4 against NeMo.
+NeMo's exact filterbank and window (bundled).
 
 ---
-[← Plugins](plugins.md) · [Home](README.md) · [Licensing →](licensing.md)
+[← Plugins](plugins.md) · [Home](index.md) · [Licensing →](licensing.md)

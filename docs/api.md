@@ -1,4 +1,11 @@
 # API reference
+<!-- agent-hint
+covers: every public function and class of vadonnx
+source: vadonnx/__init__.py, vadonnx/api.py, vadonnx/base.py, vadonnx/audio.py
+generated: no
+verify: python3 -c "import vadonnx;assert set(vadonnx.__all__)=={'load_vad','list_models','register_model','VADModel','IOSignature','ModelSpec','SpeechSegment','probs_to_segments','__version__'}"
+see: custom_models.md
+-->
 
 ## `load_vad(name="silero", **kwargs) -> VADModel`
 
@@ -6,10 +13,10 @@ Load a VAD model behind the unified API.
 
 | arg | meaning |
 |-----|---------|
-| `name` | model name (`"silero"`, `"silero-op15"`, `"silero-8k"`, `"marblenet"`/`-int8`, `"pyannote"`/`-int8`, `"fsmn"`/`-quant`, `"speechbrain"`, `"ten"`), a local `.onnx` path, or an `http(s)://` URL |
+| `name` | a model name from `list_models()`, a local `.onnx` path, or an `http(s)://` URL |
 | `signature` | `IOSignature` or dict, required for a raw `.onnx` without a `<model>.signature.json` sidecar |
-| `threshold` | activation threshold. When omitted, each backend uses its own default (0.5 for most, 0.7 for `speechbrain`) |
-| `neg_threshold` | deactivation threshold (default `threshold - 0.15`) |
+| `threshold` | activation threshold. When omitted, each backend uses its own default (0.5 for most, 0.7 for `speechbrain`, 0.8 for `fsmn` and `fsmn-quant`) |
+| `neg_threshold` | deactivation threshold (default `threshold - 0.15`, not below 0.01) |
 | `providers` | ONNX Runtime execution providers (default `["CPUExecutionProvider"]`) |
 | `intra_threads`, `inter_threads` | ORT threading (default 1) |
 | `revision` | pin a HuggingFace revision |
@@ -70,4 +77,4 @@ The standalone segmentation function used by `get_speech_segments`.
 - `resample(x, src_sr, dst_sr) -> np.ndarray`.
 
 ---
-[← Licensing](licensing.md) · [Home](README.md)
+[← Licensing](licensing.md) · [Home](index.md)

@@ -1,4 +1,11 @@
 # Installation
+<!-- agent-hint
+covers: the install command, the extras, the model cache and the Python versions
+source: pyproject.toml, vadonnx/resolver.py
+generated: no
+verify: python3 -c "import tomllib;d=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies'];assert {'fsmn','mic','resample','all','test','convert','convert-marblenet','convert-speechbrain'}<=set(d)"
+see: quickstart.md
+-->
 
 Always use `uv`.
 
@@ -34,4 +41,4 @@ Downloaded models are cached under `$XDG_DATA_HOME/vadonnx` (default
 3.10 to 3.14.
 
 ---
-[Home](README.md) · [Quickstart →](quickstart.md)
+[Home](index.md) · [Quickstart →](quickstart.md)
