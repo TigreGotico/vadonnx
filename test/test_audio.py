@@ -71,3 +71,40 @@ def test_stereo_int16_scaled_like_mono():
     assert out.dtype == np.float32
     assert np.allclose(out, to_float32_mono(mono))
     assert np.abs(out).max() <= 1.0
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.int16])
+@pytest.mark.parametrize("shape", [(2, 16000), (1, 16000)])
+def test_channels_first_array_raises(dtype, shape):
+    from vadonnx.audio import load_audio
+
+    x = np.zeros(shape, dtype=dtype)
+    with pytest.raises(ValueError, match="channels-first, expected .samples, channels."):
+        to_float32_mono(x)
+    with pytest.raises(ValueError, match="channels-first"):
+        load_audio(x, 16000)
+
+
+def test_channels_first_rejected_by_process_chunk():
+    from vadonnx.base import VADModel
+
+    class Dummy(VADModel):
+        def __init__(self):
+            super().__init__(sample_rate=16000, frame_size=512)
+
+        def _infer_frame(self, frame):
+            return 0.0
+
+    with pytest.raises(ValueError, match="channels-first"):
+        Dummy().process_chunk(np.zeros((2, 16000), np.float32))
+
+
+@pytest.mark.parametrize("shape", [(16000, 2), (16000, 1), (4, 2), (2, 8), (9, 9)])
+def test_samples_first_and_small_arrays_still_load(shape):
+    from vadonnx.audio import load_audio
+
+    x = np.full(shape, 0.5, dtype=np.float32)
+    out, sr = load_audio(x, 16000)
+    assert out.shape == (shape[0],)
+    assert sr == 16000
+    np.testing.assert_allclose(out, 0.5)
