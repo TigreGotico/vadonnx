@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.4a1](https://github.com/TigreGotico/vadonnx/tree/0.2.4a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.3a1...0.2.4a1)
+
+**Merged pull requests:**
+
+- fix: raise ValueError for a channels-first audio array [\#31](https://github.com/TigreGotico/vadonnx/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.3a1](https://github.com/TigreGotico/vadonnx/tree/0.2.3a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.2a8...0.2.3a1)
