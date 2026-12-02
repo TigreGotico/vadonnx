@@ -34,10 +34,7 @@ def to_float32_mono(audio: AudioLike) -> np.ndarray:
         )
 
     arr = audio
-    # downmix to mono
-    if arr.ndim == 2:
-        arr = arr.mean(axis=1)
-    elif arr.ndim > 2:
+    if arr.ndim > 2:
         raise ValueError(f"audio array must be 1-D or 2-D, got {arr.ndim}-D")
 
     if arr.dtype == np.float32:
@@ -52,6 +49,10 @@ def to_float32_mono(audio: AudioLike) -> np.ndarray:
         out = (arr.astype(np.float32) - 128.0) / 128.0
     else:
         raise TypeError(f"unsupported audio dtype: {arr.dtype}")
+
+    # downmix after scaling so integer PCM is normalised per its own dtype
+    if out.ndim == 2:
+        out = out.mean(axis=1)
 
     return np.ascontiguousarray(out, dtype=np.float32)
 
