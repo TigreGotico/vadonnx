@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.3a1](https://github.com/TigreGotico/vadonnx/tree/0.2.3a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.2a8...0.2.3a1)
+
+**Merged pull requests:**
+
+- fix: scale stereo int16 audio to \[-1, 1\] before downmix [\#29](https://github.com/TigreGotico/vadonnx/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.2a8](https://github.com/TigreGotico/vadonnx/tree/0.2.2a8) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.2a7...0.2.2a8)
