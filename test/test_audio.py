@@ -62,3 +62,12 @@ def test_resample_falls_back_without_scipy(monkeypatch):
     x = np.sin(np.arange(8000) / 10).astype(np.float32)
     expected = np.interp(np.linspace(0, 7999, 16000), np.arange(8000), x).astype(np.float32)
     np.testing.assert_array_equal(resample(x, 8000, 16000), expected)
+
+
+def test_stereo_int16_scaled_like_mono():
+    mono = np.array([0, 12000, -24000, 32767, -32768], dtype=np.int16)
+    stereo = np.stack([mono, mono], axis=1)
+    out = to_float32_mono(stereo)
+    assert out.dtype == np.float32
+    assert np.allclose(out, to_float32_mono(mono))
+    assert np.abs(out).max() <= 1.0
