@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.4a2](https://github.com/TigreGotico/vadonnx/tree/0.2.4a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.4a1...0.2.4a2)
+
+**Merged pull requests:**
+
+- ci: release on pull\_request\_target so a fork merge publishes [\#34](https://github.com/TigreGotico/vadonnx/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: run build tests on push to dev [\#33](https://github.com/TigreGotico/vadonnx/pull/33) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.4a1](https://github.com/TigreGotico/vadonnx/tree/0.2.4a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.3a1...0.2.4a1)
