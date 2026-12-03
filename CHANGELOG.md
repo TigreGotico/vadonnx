@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.2.4a2](https://github.com/TigreGotico/vadonnx/tree/0.2.4a2) (2026-12-03)
+## [0.2.4a3](https://github.com/TigreGotico/vadonnx/tree/0.2.4a3) (2026-12-03)
 
-[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.4a1...0.2.4a2)
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.4a1...0.2.4a3)
 
 **Merged pull requests:**
 
