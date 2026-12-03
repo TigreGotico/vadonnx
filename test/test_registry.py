@@ -1,7 +1,11 @@
+import dataclasses
+import hashlib
+import json
+
 import pytest
 
 from vadonnx import IOSignature, ModelSpec, list_models, register_model
-from vadonnx.registry import get_backend, get_spec
+from vadonnx.registry import BUILTIN, get_backend, get_spec
 
 
 def test_builtins_present():
@@ -76,3 +80,38 @@ def test_plugin_discovery(monkeypatch):
     reg.discover_plugins()
     assert reg.get_spec("plugin-vad") is spec
     assert "plugin-vad" in list_models()
+
+
+# (backend, hf_repo, filename, revision, license) of every built-in, as shipped.
+_BUILTIN_PINS = {
+    "silero": ("onnx", "TigreGotico/silero-vad-onnx", "silero_vad.onnx", "fbcc454c02e349042822de4a9c500df0179c080b", "MIT"),
+    "silero-op15": ("onnx", "TigreGotico/silero-vad-onnx", "silero_vad_16k_op15.onnx", "60821c708b09ff913bde53744fc6cc1c2891d133", "MIT"),
+    "silero-8k": ("onnx", "TigreGotico/silero-vad-onnx", "silero_vad.onnx", "fbcc454c02e349042822de4a9c500df0179c080b", "MIT"),
+    "ten": ("ten", "TigreGotico/ten-vad-onnx", "ten-vad.onnx", "225df9e0b79788bb5ee037e62e7fb22f7993c882", "Apache-2.0 with TEN additional conditions"),
+    "fsmn": ("fsmn", "TigreGotico/fsmn-vad-onnx", "model.onnx", "2216bade214cd80e818bce2c823c878dba117898", "FunASR Model License 1.1"),
+    "fsmn-quant": ("fsmn", "TigreGotico/fsmn-vad-onnx", "model_quant.onnx", "2216bade214cd80e818bce2c823c878dba117898", "FunASR Model License 1.1"),
+    "marblenet": ("marblenet", "TigreGotico/frame-vad-marblenet-onnx", "marblenet.onnx", "e8786fe74e055954901eb553cc9c3145323981cc", "NVIDIA-OpenModelLicense"),
+    "marblenet-int8": ("marblenet", "TigreGotico/frame-vad-marblenet-onnx", "marblenet_int8.onnx", "e8786fe74e055954901eb553cc9c3145323981cc", "NVIDIA-OpenModelLicense"),
+    "speechbrain": ("speechbrain", "TigreGotico/sb-vad-crdnn-onnx", "sb_vad_crdnn.onnx", "61e5b4cbcffb6eac7770292ba84609164ea66b3d", "Apache-2.0"),
+    "pyannote": ("pyannote", "TigreGotico/pyannote-segmentation-3.0-onnx", "model.onnx", "dd19a60106a77a38aa2eea2ab07338ce2e21634f", "MIT"),
+    "pyannote-int8": ("pyannote", "TigreGotico/pyannote-segmentation-3.0-onnx", "model_int8.onnx", "dd19a60106a77a38aa2eea2ab07338ce2e21634f", "MIT"),
+    "pulsevad": ("pulsevad", None, "pulsevad_2.1k_int8.onnx", None, "MIT"),
+    "pulsevad-fp32": ("pulsevad", None, "pulsevad_2.1k.onnx", None, "MIT"),
+    "pulsevad-81k": ("pulsevad", None, "pulsevad_teacher_81k.onnx", None, "MIT"),
+}
+
+# sha256 of the JSON of every built-in ModelSpec (signature included), as shipped.
+_BUILTIN_DIGEST = "fbe199462e224af74783e7fd92fade3f496dd01a778b39ab89678954f913fc29"
+
+
+def test_builtin_pins():
+    assert list(BUILTIN) == list(_BUILTIN_PINS)
+    for name, spec in BUILTIN.items():
+        assert spec.name == name
+        got = (spec.backend, spec.hf_repo, spec.filename, spec.revision, spec.license)
+        assert got == _BUILTIN_PINS[name]
+
+
+def test_builtin_digest():
+    data = {k: dataclasses.asdict(v) for k, v in BUILTIN.items()}
+    assert hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest() == _BUILTIN_DIGEST
