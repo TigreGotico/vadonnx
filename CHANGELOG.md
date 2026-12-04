@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5a1](https://github.com/TigreGotico/vadonnx/tree/0.2.5a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.4a4...0.2.5a1)
+
+**Merged pull requests:**
+
+- fix: make ModelSpec and IOSignature read-only [\#38](https://github.com/TigreGotico/vadonnx/pull/38) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.4a4](https://github.com/TigreGotico/vadonnx/tree/0.2.4a4) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/vadonnx/compare/0.2.4a3...0.2.4a4)
