@@ -14,7 +14,7 @@ from typing import Dict, List, Optional
 from .signature import IOSignature
 
 
-@dataclass
+@dataclass(frozen=True)
 class ModelSpec:
     name: str
     signature: IOSignature
