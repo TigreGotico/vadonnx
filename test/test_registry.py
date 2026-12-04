@@ -115,3 +115,11 @@ def test_builtin_pins():
 def test_builtin_digest():
     data = {k: dataclasses.asdict(v) for k, v in BUILTIN.items()}
     assert hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest() == _BUILTIN_DIGEST
+
+
+def test_model_spec_is_read_only():
+    spec = get_spec("silero")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        spec.name = "renamed"
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        spec.signature.sample_rate = 8000
