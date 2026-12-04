@@ -8,7 +8,7 @@ Third parties can add models/backends without forking via entry points in the
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional
 
 from .signature import IOSignature
@@ -46,43 +46,104 @@ _SILERO_KW = dict(
 _PULSEVAD_URL = ("https://raw.githubusercontent.com/AydinAdnan/PulseVAD/"
                  "af25e79d66830a3fee74541812721f6158fc92b5/pulsevad/data/")
 
-BUILTIN: Dict[str, ModelSpec] = {
-    "silero": ModelSpec(
-        name="silero",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=512, context_size=64,
-            extra_inputs={"sr": ("int64_scalar", 16000)}, **_SILERO_KW,
-        ),
-        hf_repo="TigreGotico/silero-vad-onnx",
-        filename="silero_vad.onnx",
-        revision="fbcc454c02e349042822de4a9c500df0179c080b",
-        bundled="silero_vad.onnx",
-        license="MIT",
-        description="Silero VAD v6, multilingual; bundled in the wheel for offline use.",
+_SILERO = ModelSpec(
+    name="silero",
+    signature=IOSignature(
+        sample_rate=16000, frame_size=512, context_size=64,
+        extra_inputs={"sr": ("int64_scalar", 16000)}, **_SILERO_KW,
     ),
-    "silero-op15": ModelSpec(
+    hf_repo="TigreGotico/silero-vad-onnx",
+    filename="silero_vad.onnx",
+    revision="fbcc454c02e349042822de4a9c500df0179c080b",
+    bundled="silero_vad.onnx",
+    license="MIT",
+    description="Silero VAD v6, multilingual; bundled in the wheel for offline use.",
+)
+
+# The weights are under the FunASR Model Open Source License Agreement v1.1
+# (attribution, no denigration, revisable by Alibaba); MIT is the FunASR code
+# licence, not the weights. See docs/licensing.md.
+_FSMN = ModelSpec(
+    name="fsmn",
+    signature=IOSignature(
+        sample_rate=16000, frame_size=160, stateful=True,
+        feature="fbank", audio_input="speech", audio_layout="BTF",
+        prob_output="logits", prob_extract="1-minus:0", license="FunASR Model License 1.1",
+    ),
+    backend="fsmn",
+    hf_repo="TigreGotico/fsmn-vad-onnx",
+    filename="model.onnx",
+    revision="2216bade214cd80e818bce2c823c878dba117898",
+    license="FunASR Model License 1.1",
+    extras=["kaldi-native-fbank"],
+    description="FunASR FSMN-VAD with a fbank+LFR+CMVN frontend.",
+)
+
+_MARBLENET = ModelSpec(
+    name="marblenet",
+    signature=IOSignature(
+        sample_rate=16000, frame_size=320, stateful=False,
+        feature="logmel", audio_input="audio_signal", audio_layout="BFT",
+        prob_output=0, prob_extract="index:1", license="NVIDIA-OpenModelLicense",
+    ),
+    backend="marblenet",
+    hf_repo="TigreGotico/frame-vad-marblenet-onnx",
+    filename="marblenet.onnx",
+    revision="e8786fe74e055954901eb553cc9c3145323981cc",
+    license="NVIDIA-OpenModelLicense",
+    description="NVIDIA NeMo Frame-VAD MarbleNet, multilingual.",
+)
+
+_PYANNOTE = ModelSpec(
+    name="pyannote",
+    signature=IOSignature(
+        sample_rate=16000, frame_size=272, stateful=False,
+        audio_input="input_values", audio_layout="BT",
+        prob_output="logits", prob_extract="1-minus:0", license="MIT",
+    ),
+    backend="pyannote",
+    hf_repo="TigreGotico/pyannote-segmentation-3.0-onnx",
+    filename="model.onnx",
+    revision="dd19a60106a77a38aa2eea2ab07338ce2e21634f",
+    license="MIT",
+    description="pyannote segmentation-3.0 VAD, windowed.",
+)
+
+# PulseVAD ships its ONNX graphs in its GitHub repository, not on HuggingFace.
+# The URLs pin the commit of the upstream v0.1.3 tag and each file is checked by
+# its sha256 digest.
+_PULSEVAD = ModelSpec(
+    name="pulsevad",
+    signature=IOSignature(
+        sample_rate=16000, frame_size=3200, stateful=False,
+        feature="logmel", audio_input="log_mel", audio_layout="BFT",
+        prob_output="logits", prob_extract="index:1", license="MIT",
+    ),
+    backend="pulsevad",
+    filename="pulsevad_2.1k_int8.onnx",
+    url=_PULSEVAD_URL + "pulsevad_2.1k_int8.onnx",
+    sha256="416061347a1e723ed15163acd51006bf3c513b27bb9f57d85e2c694cc44b8389",
+    license="MIT",
+    description="PulseVAD 2.1k-parameter int8 CNN, causal 200 ms windows.",
+)
+
+BUILTIN: Dict[str, ModelSpec] = {
+    "silero": _SILERO,
+    "silero-op15": replace(
+        _SILERO,
         name="silero-op15",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=512, context_size=64,
-            extra_inputs={"sr": ("int64_scalar", 16000)}, **_SILERO_KW,
-        ),
-        hf_repo="TigreGotico/silero-vad-onnx",
         filename="silero_vad_16k_op15.onnx",
         revision="60821c708b09ff913bde53744fc6cc1c2891d133",
-        license="MIT",
+        bundled=None,
         description="Silero VAD v6, 16 kHz-only, opset 15 (smaller; older ONNX runtimes).",
     ),
-    "silero-8k": ModelSpec(
+    "silero-8k": replace(
+        _SILERO,
         name="silero-8k",
-        signature=IOSignature(
-            sample_rate=8000, frame_size=256, context_size=32,
-            extra_inputs={"sr": ("int64_scalar", 8000)}, **_SILERO_KW,
+        signature=replace(
+            _SILERO.signature, sample_rate=8000, frame_size=256, context_size=32,
+            extra_inputs={"sr": ("int64_scalar", 8000)},
         ),
-        hf_repo="TigreGotico/silero-vad-onnx",
-        filename="silero_vad.onnx",
-        revision="fbcc454c02e349042822de4a9c500df0179c080b",
-        bundled="silero_vad.onnx",
-        license="MIT",
         description="Silero VAD v6 driven at an 8 kHz sample rate.",
     ),
     "ten": ModelSpec(
@@ -102,68 +163,14 @@ BUILTIN: Dict[str, ModelSpec] = {
         license="Apache-2.0 with TEN additional conditions",
         description="TEN VAD (mel + autocorrelation-pitch frontend).",
     ),
-    "fsmn": ModelSpec(
-        name="fsmn",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=160, stateful=True,
-            feature="fbank", audio_input="speech", audio_layout="BTF",
-            prob_output="logits", prob_extract="1-minus:0", license="FunASR Model License 1.1",
-        ),
-        backend="fsmn",
-        hf_repo="TigreGotico/fsmn-vad-onnx",
-        filename="model.onnx",
-        revision="2216bade214cd80e818bce2c823c878dba117898",
-        # The weights are under the FunASR Model Open Source License Agreement
-        # v1.1 (attribution, no denigration, revisable by Alibaba); MIT is the
-        # FunASR code licence, not the weights. See docs/licensing.md.
-        license="FunASR Model License 1.1",
-        extras=["kaldi-native-fbank"],
-        description="FunASR FSMN-VAD with a fbank+LFR+CMVN frontend.",
-    ),
-    "fsmn-quant": ModelSpec(
-        name="fsmn-quant",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=160, stateful=True,
-            feature="fbank", audio_input="speech", audio_layout="BTF",
-            prob_output="logits", prob_extract="1-minus:0", license="FunASR Model License 1.1",
-        ),
-        backend="fsmn",
-        hf_repo="TigreGotico/fsmn-vad-onnx",
-        filename="model_quant.onnx",
-        revision="2216bade214cd80e818bce2c823c878dba117898",
-        # The weights are under the FunASR Model Open Source License Agreement
-        # v1.1 (attribution, no denigration, revisable by Alibaba); MIT is the
-        # FunASR code licence, not the weights. See docs/licensing.md.
-        license="FunASR Model License 1.1",
-        extras=["kaldi-native-fbank"],
+    "fsmn": _FSMN,
+    "fsmn-quant": replace(
+        _FSMN, name="fsmn-quant", filename="model_quant.onnx",
         description="Quantized (int8) FunASR FSMN-VAD.",
     ),
-    "marblenet": ModelSpec(
-        name="marblenet",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=320, stateful=False,
-            feature="logmel", audio_input="audio_signal", audio_layout="BFT",
-            prob_output=0, prob_extract="index:1", license="NVIDIA-OpenModelLicense",
-        ),
-        backend="marblenet",
-        hf_repo="TigreGotico/frame-vad-marblenet-onnx",
-        filename="marblenet.onnx",
-        revision="e8786fe74e055954901eb553cc9c3145323981cc",
-        license="NVIDIA-OpenModelLicense",
-        description="NVIDIA NeMo Frame-VAD MarbleNet, multilingual.",
-    ),
-    "marblenet-int8": ModelSpec(
-        name="marblenet-int8",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=320, stateful=False,
-            feature="logmel", audio_input="audio_signal", audio_layout="BFT",
-            prob_output=0, prob_extract="index:1", license="NVIDIA-OpenModelLicense",
-        ),
-        backend="marblenet",
-        hf_repo="TigreGotico/frame-vad-marblenet-onnx",
-        filename="marblenet_int8.onnx",
-        revision="e8786fe74e055954901eb553cc9c3145323981cc",
-        license="NVIDIA-OpenModelLicense",
+    "marblenet": _MARBLENET,
+    "marblenet-int8": replace(
+        _MARBLENET, name="marblenet-int8", filename="marblenet_int8.onnx",
         description="Quantized (int8) NVIDIA NeMo Frame-VAD MarbleNet.",
     ),
     "speechbrain": ModelSpec(
@@ -180,77 +187,22 @@ BUILTIN: Dict[str, ModelSpec] = {
         license="Apache-2.0",
         description="SpeechBrain CRDNN VAD, LibriParty-trained.",
     ),
-    "pyannote": ModelSpec(
-        name="pyannote",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=272, stateful=False,
-            audio_input="input_values", audio_layout="BT",
-            prob_output="logits", prob_extract="1-minus:0", license="MIT",
-        ),
-        backend="pyannote",
-        hf_repo="TigreGotico/pyannote-segmentation-3.0-onnx",
-        filename="model.onnx",
-        revision="dd19a60106a77a38aa2eea2ab07338ce2e21634f",
-        license="MIT",
-        description="pyannote segmentation-3.0 VAD, windowed.",
-    ),
-    "pyannote-int8": ModelSpec(
-        name="pyannote-int8",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=272, stateful=False,
-            audio_input="input_values", audio_layout="BT",
-            prob_output="logits", prob_extract="1-minus:0", license="MIT",
-        ),
-        backend="pyannote",
-        hf_repo="TigreGotico/pyannote-segmentation-3.0-onnx",
-        filename="model_int8.onnx",
-        revision="dd19a60106a77a38aa2eea2ab07338ce2e21634f",
-        license="MIT",
+    "pyannote": _PYANNOTE,
+    "pyannote-int8": replace(
+        _PYANNOTE, name="pyannote-int8", filename="model_int8.onnx",
         description="Quantized (int8) pyannote segmentation-3.0 VAD.",
     ),
-    # PulseVAD ships its ONNX graphs in its GitHub repository, not on HuggingFace.
-    # The URLs pin the commit of the upstream v0.1.3 tag and each file is checked by
-    # its sha256 digest.
-    "pulsevad": ModelSpec(
-        name="pulsevad",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=3200, stateful=False,
-            feature="logmel", audio_input="log_mel", audio_layout="BFT",
-            prob_output="logits", prob_extract="index:1", license="MIT",
-        ),
-        backend="pulsevad",
-        filename="pulsevad_2.1k_int8.onnx",
-        url=_PULSEVAD_URL + "pulsevad_2.1k_int8.onnx",
-        sha256="416061347a1e723ed15163acd51006bf3c513b27bb9f57d85e2c694cc44b8389",
-        license="MIT",
-        description="PulseVAD 2.1k-parameter int8 CNN, causal 200 ms windows.",
-    ),
-    "pulsevad-fp32": ModelSpec(
-        name="pulsevad-fp32",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=3200, stateful=False,
-            feature="logmel", audio_input="log_mel", audio_layout="BFT",
-            prob_output="logits", prob_extract="index:1", license="MIT",
-        ),
-        backend="pulsevad",
-        filename="pulsevad_2.1k.onnx",
+    "pulsevad": _PULSEVAD,
+    "pulsevad-fp32": replace(
+        _PULSEVAD, name="pulsevad-fp32", filename="pulsevad_2.1k.onnx",
         url=_PULSEVAD_URL + "pulsevad_2.1k.onnx",
         sha256="2b8c4874fc4ecd64916fc8726e2a8281b1cb9457c21f42a23a9776a4d538c665",
-        license="MIT",
         description="PulseVAD 2.1k-parameter float32 CNN, causal 200 ms windows.",
     ),
-    "pulsevad-81k": ModelSpec(
-        name="pulsevad-81k",
-        signature=IOSignature(
-            sample_rate=16000, frame_size=3200, stateful=False,
-            feature="logmel", audio_input="log_mel", audio_layout="BFT",
-            prob_output="logits", prob_extract="index:1", license="MIT",
-        ),
-        backend="pulsevad",
-        filename="pulsevad_teacher_81k.onnx",
+    "pulsevad-81k": replace(
+        _PULSEVAD, name="pulsevad-81k", filename="pulsevad_teacher_81k.onnx",
         url=_PULSEVAD_URL + "pulsevad_teacher_81k.onnx",
         sha256="24d81c0d542916f0657b612a3098970f29fa95e8193867dac229ccd7fe007d80",
-        license="MIT",
         description="PulseVAD 81k-parameter teacher CNN, causal 200 ms windows.",
     ),
 }
