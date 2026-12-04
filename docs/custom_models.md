@@ -1,4 +1,11 @@
 # Custom models & `IOSignature`
+<!-- agent-hint
+covers: the IOSignature fields and how to load or register a custom ONNX VAD
+source: vadonnx/signature.py, vadonnx/registry.py
+generated: no
+verify: python3 -c "import dataclasses,re;from vadonnx import IOSignature;t=open('docs/custom_models.md').read();d=set(re.findall(r'^\| \x60(\w+)\x60 \|',t,re.M));f={x.name for x in dataclasses.fields(IOSignature)};assert d and d<=f,d-f"
+see: plugins.md, api.md
+-->
 
 `vadonnx` can drive almost any VAD ONNX graph without new code. You describe the
 graph's inputs/outputs with an `IOSignature`, and the generic engine handles framing,
@@ -74,3 +81,6 @@ register_model(ModelSpec(
 ))
 vad = load_vad("my-vad")
 ```
+
+---
+[← Streaming](streaming.md) · [Home](index.md) · [Backends →](backends.md)

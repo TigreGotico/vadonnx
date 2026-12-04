@@ -1,4 +1,11 @@
 # Streaming
+<!-- agent-hint
+covers: process_chunk, flush, reset, is_speech and the frame timing of a stream
+source: vadonnx/base.py
+generated: no
+verify: python3 -c "from vadonnx import load_vad;v=load_vad('silero');[getattr(v,n) for n in ('process_chunk','flush','reset','is_speech','threshold')];assert v.frame_duration==0.032"
+see: quickstart.md, api.md
+-->
 
 `vadonnx` is designed for live, chunk-by-chunk audio as well as whole-buffer
 processing.
@@ -60,3 +67,6 @@ if vad.is_speech(chunk, sample_rate=16000):
 
 Each frame represents `vad.frame_duration` seconds (`frame_size / sample_rate`). For
 Silero at 16 kHz that is `512 / 16000 = 32 ms`.
+
+---
+[← Quickstart](quickstart.md) · [Home](index.md) · [Custom models →](custom_models.md)

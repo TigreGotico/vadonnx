@@ -19,7 +19,7 @@ from typing import Optional, Union
 ExtraInput = tuple
 
 
-@dataclass
+@dataclass(frozen=True)
 class IOSignature:
     """Declarative IO wiring for a VAD ONNX model.
 
@@ -71,8 +71,9 @@ class IOSignature:
 
     def __post_init__(self):
         # normalise shapes/tuples that may arrive as lists (e.g. from JSON)
-        self.state_inputs = {k: tuple(v) for k, v in self.state_inputs.items()}
-        self.extra_inputs = {k: tuple(v) for k, v in self.extra_inputs.items()}
+        # frozen: normalised values are set past the frozen __setattr__
+        object.__setattr__(self, "state_inputs", {k: tuple(v) for k, v in self.state_inputs.items()})
+        object.__setattr__(self, "extra_inputs", {k: tuple(v) for k, v in self.extra_inputs.items()})
         if self.audio_layout not in ("BT", "T", "BFT", "BTF"):
             raise ValueError(f"unknown audio_layout: {self.audio_layout!r}")
 

@@ -1,4 +1,11 @@
 # Plugins
+<!-- agent-hint
+covers: how a package adds models and backends through entry points, and which name wins
+source: vadonnx/registry.py
+generated: no
+verify: python3 -c "from vadonnx import register_model,ModelSpec,IOSignature;from vadonnx.registry import get_spec;register_model(ModelSpec(name='silero',signature=IOSignature(sample_rate=8000,frame_size=256)));assert get_spec('silero').signature.sample_rate==8000"
+see: custom_models.md
+-->
 
 Third-party packages can add models and backends to `vadonnx` without forking, via
 Python entry points. They are discovered lazily the first time you call `list_models()`
@@ -45,5 +52,7 @@ The `backend` field also accepts a dotted path (`"my_pkg.backend:MyVAD"`) direct
 
 ## Precedence
 
-Built-in models win over registered ones, which win over plugin-provided ones, on a
-name collision. `list_models()` includes everything discovered.
+When two sources give the same name, a model from `register_model` wins over a built-in model, and a built-in model wins over a plugin model. `list_models()` gives the names from all three sources.
+
+---
+[← Backends](backends.md) · [Home](index.md) · [Conversion →](conversion.md)
